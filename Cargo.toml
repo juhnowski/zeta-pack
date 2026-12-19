@@ -1,0 +1,13 @@
+# /home/ilya/zeta-pack/Cargo.toml
+[package]
+name = "zeta-pack"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+zstd = { version = "0.13", features = ["zstdmt"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
