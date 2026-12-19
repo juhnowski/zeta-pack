@@ -34,12 +34,41 @@ nix-shell -p tmux pv --run 'tmux new-session -d -s md0_pack "
   pv -s 2898205174056 | \
   /home/ilya/zeta-pack/target/release/zeta-pack compress 3 64 > /mnt/sdi2/zeta_md0.zpack && \
   printf \"[INFO] Сжатие /dev/md0 завершено. Триумф\n\"
-"'
+```
 
-
+```bash
 nix-shell -p tmux --run "tmux attach -t md0_pack"
 Внутри сессии, чтобы отключиться, не прерывая работу процесса, 
 нажмите Ctrl + B, отпустите, затем D.
 
 # Быстрая проверка, что весь архив читается и декодируется без единой ошибки
 /home/ilya/zeta-pack/target/release/zeta-pack decompress < /mnt/sdi2/zeta_md0.zpack > /dev/null && echo "Архив валиден!"
+```
+
+# Форматирование /dev/md0 (8,7 ТБ) под прием второго массива
+```bash
+mkfs.ext4 -m 0 /dev/md0
+mkdir -p /mnt/raid
+mount /dev/md0 /mnt/raid
+df -h /mnt/raid
+```
+
+# Сжатие и перенос /dev/sda (15,3 ТБ)
+вынес в отдельный файл `TRANSFER_GUIDE.md`
+
+
+# Сборка и запуск проверки архива /mnt/sdi2/zeta_md0.zpack
+
+```bash
+cd /home/ilya/zeta-pack
+nix-shell -p cargo rustc pkg-config zstd --run '
+  cargo build --release --example analyze && \
+  ./target/release/examples/analyze /mnt/sdi2/zeta_md0.zpack
+'
+```
+
+# Проверяем
+```bash
+/home/ilya/zeta-pack/target/release/examples/analyze /mnt/sdi2/zeta_md0.zpack
+/home/ilya/zeta-pack/target/release/examples/analyze /mnt/raid/zeta_sda_a100.zpack
+```
