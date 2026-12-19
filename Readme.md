@@ -72,3 +72,20 @@ nix-shell -p cargo rustc pkg-config zstd --run '
 /home/ilya/zeta-pack/target/release/examples/analyze /mnt/sdi2/zeta_md0.zpack
 /home/ilya/zeta-pack/target/release/examples/analyze /mnt/raid/zeta_sda_a100.zpack
 ```
+
+## Есть проблема
+```
+[ilya@nixos:/mnt/sdi2]$ /home/ilya/zeta-pack/target/release/examples/analyze /mnt/sdi2/zeta_md0.zpack
+Файл: /mnt/sdi2/zeta_md0.zpack
+Всего нулей прочитано: 362275646757
+Первый / последний ноль: Some(0.0)
+Мин. интервал: 0.000244140625, Макс. интервал: 1354517925289794765371379979005803402428089997823665845774798535948717572135367336116605097696923930840106608518463912902702353680329913670457951274922026512791025986006401930426274745425128815887293072040230116526285146205141166298994502008832.000000000000
+Нарушений монотонности: 28934
+Триумф
+```
+# 19.12.2026 Обновление
+Поcкольку формат в zets_stress изменился до v7.1 для расчет а высот до 10^18
+Для новых архивов, снятых после перехода на движок v7.1, запускайте 
+```bash
+./target/release/examples/analyze <файл.zpack> --v71
+```
